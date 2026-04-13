@@ -1,6 +1,6 @@
 # FinVault Hackathon Application
 
-Welcome to the **Spring Insight 2026** Hackathon! This is FinVault, a WIP personal finance and banking application. It may seem like a working application, but it has some deep-seated issues that you need to find and fix, along with some features to build.
+Welcome to the **Spring Insight 2026** Hackathon! This is FinVault, a WIP personal finance and banking application. It may seem like a working application, but it has some issues that you need to find and fix, along with some features to build.
 
 ## Project Overview
 
