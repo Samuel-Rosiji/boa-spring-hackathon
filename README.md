@@ -54,15 +54,7 @@ FinVault is built using:
    npm run db:push
    ```
 
-4. **Seed Data**:
-   ```bash
-   npx tsx server/seed.ts
-   ```
-
-5. **Start Application**:
+4. **Start Application**:
    ```bash
    npm run dev
    ```
-
-6. **Default Credentials**:
-   - Use `alice@finvault.io` / `demo1234` or any of the 10 seeded users.
