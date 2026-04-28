@@ -1,6 +1,6 @@
-Participated in a hackathon hosted by Bank of America, bringing together students from across Ireland to work on a real world fintech application under timed conditions. Teams were tasked with identifying and fixing bugs, as well as implementing new features in FinVault, a work in progress personal finance and banking application. The challenges ranged from concurrency and database performance issues on the backend, to building fully functional frontend features from scratch. This repository contains Team Emerald's submission and my contributions for the event.
-
 # FinVault Hackathon Application
+
+Participated in a hackathon hosted by Bank of America, bringing together students from across Ireland to work on a real world fintech application under timed conditions. Teams were tasked with identifying and fixing bugs, as well as implementing new features in FinVault, a work in progress personal finance and banking application. The challenges ranged from concurrency and database performance issues on the backend, to building fully functional frontend features from scratch. This repository contains Team Emerald's submission and my contributions for the event.
 
 FinVault is a personal finance and banking application built with:
 
