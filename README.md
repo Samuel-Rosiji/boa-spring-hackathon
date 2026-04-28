@@ -1,58 +1,59 @@
+Participated in a hackathon hosted by Bank of America, bringing together students from across Ireland to work on a real world fintech application under timed conditions. Teams were tasked with identifying and fixing bugs, as well as implementing new features in FinVault, a work in progress personal finance and banking application. The challenges ranged from concurrency and database performance issues on the backend, to building fully functional frontend features from scratch. This repository contains Team Emerald's submission and my contributions for the event.
+
 # FinVault Hackathon Application
 
-Welcome to the **Spring Insight 2026** Hackathon! This is FinVault, a WIP personal finance and banking application. It may seem like a working application, but it has some issues that you need to find and fix, along with some features to build.
+FinVault is a personal finance and banking application built with:
 
-## Project Overview
+- **Frontend:** React, Tailwind CSS, Shadcn UI, Framer Motion, Recharts
+- **Backend:** Node.js (Express), PostgreSQL, Drizzle ORM
+- **Authentication:** JWT-based (stored in localStorage)
+- **Database:** PostgreSQL (Neon)
 
-FinVault is built using:
-- **Frontend**: React, Tailwind CSS, Shadcn UI, Framer Motion, Recharts.
-- **Backend**: Node.js (Express), PostgreSQL, Drizzle ORM.
-- **Authentication**: JWT-based (stored in localStorage).
+---
 
-## Technical Overview of Integrated Challenges
+## My Contributions — Samuel Rosiji
 
-### 🐛 Bug 1: Race Condition on Fund Transfer
-**Issue**: Concurrent transfers can cause account balances to go negative, even if the user doesn't have the funds.
-**Location**: `server/routes.ts` - `POST /api/transfers`
-**Technical Detail**: The code performs a "check-then-act" operation without proper database locking. There's an intentional `setTimeout` to widen the race 
+### 🐛 Bug 1 — Race Condition on Fund Transfer (`team/emerald/ch-01`)
 
-### 🐛 Bug 2: N+1 Query Performance Issue
-**Issue**: The transaction history page slows down significantly as the number of transactions grows.
-**Location**: `server/routes.ts` - `GET /api/accounts/:accountId/transactions`
-**Technical Detail**: For every transaction returned, the server makes a separate database call to fetch the category name. This is a classic N+1 problem.
+**The Problem:**
+The fund transfer route in `server/routes.ts` performed a "check-then-act" operation without proper database locking. The code checked the account balance, then waited via an intentional `setTimeout` delay of 8ms, then updated it — as three completely separate database operations. In that gap, a second transfer could come in simultaneously, read the same balance, pass the same check, and both transfers would go through even if there wasn't enough money for both — leaving the account overdrawn.
 
-### 🐛 Bug 3: JWT Security / Middleware (Implicit)
-**Issue**: The current middleware in `server/routes.ts` is simple and might need hardening or token blacklisting for logouts.
+**The Fix:**
+Placed the entire transfer operation inside a single database transaction using Drizzle ORM's `db.transaction()` method. This wraps the balance check, both account balance updates and both transaction records into one single uninterruptible operation. The database locks the account row for the duration so no concurrent transfer can interfere. The intentional `setTimeout` delay was also removed.
 
-## Feature Implementations
+**Files Changed:**
+- `server/routes.ts` — removed the buggy multi-step transfer logic, replaced with a single call to `storage.createTransfer()`
+- `server/storage.ts` — added `createTransfer()` method using `db.transaction()`
 
-### 🚀 Feature 1: Financial Analytics
-**Goal**: Implement the `/analytics` page to show spending trends using Recharts.
-**Current State**: Page is a stub with a "Coming Soon" message.
-**Tasks**: Create a backend endpoint for spending by category and hook it up to the frontend charts.
+**Tests:** `server/tests/bug1-race-condition.test.ts`
 
-### 🚀 Feature 2: Savings Goals
-**Goal**: Implement a system for users to set and track savings goals.
-**Current State**: `/savings` page is a stub.
-**Tasks**: Add a `savings_goals` table to the schema, create API endpoints, and build the UI to track progress.
+**Acceptance Criteria:**
+- ✅ Two simultaneous transfers cannot both succeed if there are insufficient funds
+- ✅ The intentional setTimeout delay has been removed
+- ✅ Balance check and updates happen inside a single database transaction
+- ✅ Insufficient funds returns a 400 error
+- ✅ Both account balances update correctly on success
 
-## Running Locally
+---
 
-1. **Environment Setup**:
-   - Ensure you have a PostgreSQL database available (Replit provisions this automatically).
-   - `SESSION_SECRET` should be set in Secrets.
+### 🚀 Feature 1 — Financial Analytics (`team/emerald/ch-04`)
 
-2. **Install Dependencies**:
-   ```bash
-   npm install
-   ```
+**The Problem:**
+The `/analytics` page was a complete stub showing only a "Coming Soon" message with no backend endpoint and no data being fetched or displayed.
 
-3. **Database Setup**:
-   ```bash
-   npm run db:push
-   ```
+**The Implementation:**
+Created a new protected endpoint `GET /api/analytics/spending` that fetches all user transactions, groups the amounts by category and returns the totals as a clean JSON array. On the frontend, replaced the stub with a fully functional React component using Recharts PieChart. Each segment is colour coded by category, labelled with name and percentage, and shows the exact amount on hover. Handles the empty state gracefully with a friendly message when no data exists.
 
-4. **Start Application**:
-   ```bash
-   npm run dev
-   ```
+**Files Changed:**
+- `server/routes.ts` — added `/api/analytics/spending` endpoint
+- `client/src/pages/analytics.tsx` — replaced stub with full pie chart implementation
+
+**Tests:** `server/tests/analytics.test.ts`
+
+**Acceptance Criteria:**
+- ✅ Backend endpoint returns spending grouped by category
+- ✅ Analytics page displays a pie chart with real transaction data
+- ✅ Each category shown with name and percentage of total spending
+- ✅ Tooltip shows exact euro amount on hover
+- ✅ Shows "No spending data yet" when no transactions exist
+- ✅ Page is protected by JWT authentication
